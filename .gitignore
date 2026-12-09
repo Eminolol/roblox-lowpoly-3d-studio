@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Heavy intermediate AI / Blender working files (keep lightweight examples/)
+01_raw.glb
+02_clean.blend
+03_parts.blend
+04_lowpoly.blend
+*.blend1
+
+# Local downloads & model weights
+_downloads/
+Hunyuan3D2_WinPortable/
+HuggingFaceHub/
+*.safetensors
+*.ckpt
+*.pt
+*.7z
+*.7z.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

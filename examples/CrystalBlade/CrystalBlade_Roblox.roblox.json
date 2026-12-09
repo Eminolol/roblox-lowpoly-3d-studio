@@ -1,0 +1,37 @@
+﻿{
+    "fbx":  "CrystalBlade_Roblox.fbx",
+    "total_triangles":  1738,
+    "total_faces":  1080,
+    "ugc_compliant":  true,
+    "dimensions_studs":  {
+                             "width_x":  1.84,
+                             "depth_y":  0.54,
+                             "height_z":  4.8
+                         },
+    "parts":  [
+                  {
+                      "name":  "CrystalBlade_Blade",
+                      "triangles":  357,
+                      "faces":  152,
+                      "color_hex":  "#4DE0FF"
+                  },
+                  {
+                      "name":  "CrystalBlade_Crossguard",
+                      "triangles":  926,
+                      "faces":  595,
+                      "color_hex":  "#7A8699"
+                  },
+                  {
+                      "name":  "CrystalBlade_Grip",
+                      "triangles":  337,
+                      "faces":  250,
+                      "color_hex":  "#2B2E36"
+                  },
+                  {
+                      "name":  "CrystalBlade_PommelGem",
+                      "triangles":  118,
+                      "faces":  83,
+                      "color_hex":  "#4DE0FF"
+                  }
+              ]
+}

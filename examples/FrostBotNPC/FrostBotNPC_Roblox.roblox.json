@@ -1,0 +1,43 @@
+﻿{
+    "fbx":  "FrostBotNPC_Roblox.fbx",
+    "total_triangles":  3200,
+    "total_faces":  3144,
+    "ugc_compliant":  true,
+    "dimensions_studs":  {
+                             "width_x":  4.9,
+                             "depth_y":  1.78,
+                             "height_z":  5.99
+                         },
+    "parts":  [
+                  {
+                      "name":  "FrostBotNPC_Armor",
+                      "triangles":  2777,
+                      "faces":  2728,
+                      "color_hex":  "#DCE3EC"
+                  },
+                  {
+                      "name":  "FrostBotNPC_Core",
+                      "triangles":  10,
+                      "faces":  10,
+                      "color_hex":  "#2EE6FF"
+                  },
+                  {
+                      "name":  "FrostBotNPC_Crest",
+                      "triangles":  34,
+                      "faces":  33,
+                      "color_hex":  "#7CCCF5"
+                  },
+                  {
+                      "name":  "FrostBotNPC_Joints",
+                      "triangles":  364,
+                      "faces":  359,
+                      "color_hex":  "#2A303B"
+                  },
+                  {
+                      "name":  "FrostBotNPC_Visor",
+                      "triangles":  15,
+                      "faces":  14,
+                      "color_hex":  "#2EE6FF"
+                  }
+              ]
+}

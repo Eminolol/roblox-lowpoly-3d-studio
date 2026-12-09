@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Low-Poly 3D — Panel Local de Pipeline</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">3D</div>
+      <div>
+        <h1>Roblox Low-Poly 3D Studio</h1>
+        <p class="subtitle">Hunyuan3D-2 (RTX 3060 12GB) &rarr; Blender 5.x &rarr; Roblox Studio</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="status-pills" id="statusPills">
+        <span class="pill" id="pillBlender">Blender...</span>
+        <span class="pill" id="pillHy3d">Hunyuan3D...</span>
+      </div>
+      <select id="projectSelect" class="select-input" title="Seleccionar proyecto"></select>
+      <button id="btnOpenFolder" class="btn btn-secondary" title="Abrir carpeta en Explorador">Carpeta</button>
+      <button id="btnNewModel" class="btn btn-primary">+ Nuevo Modelo</button>
+    </div>
+  </header>
+
+  <!-- Live Job Progress Banner -->
+  <div id="jobBanner" class="job-banner hidden">
+    <div class="job-banner-left">
+      <span class="spinner" id="jobSpinner"></span>
+      <span id="jobStepText">Ejecutando pipeline...</span>
+    </div>
+    <div class="job-progress-track">
+      <div id="jobProgressFill" class="job-progress-fill" style="width: 0%"></div>
+    </div>
+    <button id="btnViewLogs" class="btn btn-small btn-secondary">Ver Consola</button>
+  </div>
+
+  <!-- Interactive 5-Step Pipeline Architecture Flow -->
+  <section class="pipeline-strip" id="pipelineStrip">
+    <div class="step-card active" data-step="1">
+      <div class="step-num">1</div>
+      <div class="step-meta">
+        <div class="step-title">Imagen &rarr; Malla IA</div>
+        <div class="step-sub"><code>hy3d_shape.py</code> &middot; 2mini-turbo (~5s)</div>
+      </div>
+      <span class="step-badge" id="badgeStep1">—</span>
+    </div>
+    <div class="step-arrow">&rarr;</div>
+    <div class="step-card" data-step="2">
+      <div class="step-num">2</div>
+      <div class="step-meta">
+        <div class="step-title">Limpieza &amp; Studs</div>
+        <div class="step-sub"><code>blender_cleanup.py</code> &middot; -Y, Z=0</div>
+      </div>
+      <span class="step-badge" id="badgeStep2">—</span>
+    </div>
+    <div class="step-arrow">&rarr;</div>
+    <div class="step-card" data-step="3">
+      <div class="step-num">3</div>
+      <div class="step-meta">
+        <div class="step-title">Corte de Partes</div>
+        <div class="step-sub"><code>split_parts.py</code> &middot; colores planos</div>
+      </div>
+      <span class="step-badge" id="badgeStep3">—</span>
+    </div>
+    <div class="step-arrow">&rarr;</div>
+    <div class="step-card" data-step="4">
+      <div class="step-num">4</div>
+      <div class="step-meta">
+        <div class="step-title">Retopo Low-Poly</div>
+        <div class="step-sub"><code>retopo_lowpoly.py</code> &middot; 1k–4k tris</div>
+      </div>
+      <span class="step-badge" id="badgeStep4">—</span>
+    </div>
+    <div class="step-arrow">&rarr;</div>
+    <div class="step-card" data-step="5">
+      <div class="step-num">5</div>
+      <div class="step-meta">
+        <div class="step-title">FBX + Luau Roblox</div>
+        <div class="step-sub"><code>export_roblox_fbx.py</code> &middot; UGC OK</div>
+      </div>
+      <span class="step-badge" id="badgeStep5">—</span>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Column: Interactive 3D Viewer & Metrics -->
+    <section class="panel viewer-panel">
+      <div class="panel-header">
+        <div class="viewer-toggle-group">
+          <button id="btnShowLowpoly" class="btn btn-toggle active">Despu&eacute;s: Low-Poly Roblox</button>
+          <button id="btnShowRaw" class="btn btn-toggle">Antes: Malla IA Cruda</button>
+        </div>
+        <div class="viewer-actions">
+          <button id="btnWireframe" class="btn btn-small btn-secondary">Wireframe</button>
+          <button id="btnAutoRotate" class="btn btn-small btn-secondary active">Rotar</button>
+          <button id="btnResetCam" class="btn btn-small btn-secondary">Centrar</button>
+        </div>
+      </div>
+
+      <div class="viewport-wrap">
+        <canvas id="viewport3d"></canvas>
+        <div id="viewerOverlay" class="viewer-overlay">Cargando visor 3D...</div>
+        <div class="viewer-hint">Arrastra para rotar &middot; Rueda para zoom &middot; Click derecho para mover</div>
+      </div>
+
+      <!-- Interactive Part Toggles -->
+      <div class="parts-bar" id="partsBar">
+        <span class="parts-bar-label">Partes separadas (click para ocultar/mostrar):</span>
+        <div id="partChips" class="part-chips"></div>
+      </div>
+
+      <!-- Metrics Strip -->
+      <div class="metrics-grid" id="metricsGrid">
+        <div class="metric-box">
+          <div class="metric-label">Tri&aacute;ngulos (Presupuesto 1k–4k)</div>
+          <div class="metric-value" id="metricTris">—</div>
+          <div class="budget-bar"><div id="budgetFill" class="budget-fill"></div></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Caras / Partes</div>
+          <div class="metric-value" id="metricFaces">—</div>
+          <div class="metric-sub" id="metricUgc">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Dimensiones (Studs)</div>
+          <div class="metric-value" id="metricDims">—</div>
+          <div class="metric-sub">1 unidad Blender = 1 stud</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Step Breakdown, Parts/Retopo Controls, Export Luau, Live Console -->
+    <section class="panel inspector-panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="visual">C&oacute;mo se Arm&oacute;</button>
+        <button class="tab" data-tab="retopo">Partes &amp; Retopo</button>
+        <button class="tab" data-tab="roblox">Roblox Studio</button>
+        <button class="tab" data-tab="console">Consola</button>
+      </div>
+
+      <!-- TAB 1: Step-by-step Visual Breakdown -->
+      <div class="tab-content active" id="tab-visual">
+        <div class="step-explainer" id="stepExplainer"></div>
+
+        <div class="gallery-section">
+          <h3>1. Entrada: Imagen de Referencia (con margen cuadrado)</h3>
+          <div class="thumb-row">
+            <img id="imgRef" class="thumb thumb-ref" alt="Referencia" />
+            <div class="info-card">
+              <p><strong>Por qu&eacute; este paso:</strong> Hunyuan3D-2mini recibe una vista limpia con margen blanco de ~15% para no recortar puntas y genera la geometr&iacute;a 3D base en <strong>~5 segundos</strong> en tu RTX 3060.</p>
+              <p class="muted">Archivo: <code>01_raw.glb</code></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="gallery-section">
+          <h3>2. Medici&oacute;n en Studs: Cuadr&iacute;culas Ortogr&aacute;ficas XYZ</h3>
+          <p class="section-desc">Blender limpia fragmentos flotantes, orienta el frente a <code>-Y</code>, apoya la base en <code>Z=0</code> y pinta coordenadas exactas en studs para saber d&oacute;nde cortar cada parte.</p>
+          <div class="grid-3">
+            <figure><img id="imgGridFront" class="thumb zoomable" alt="Front Grid" /><figcaption>Frente (-Y): X / Z</figcaption></figure>
+            <figure><img id="imgGridRight" class="thumb zoomable" alt="Right Grid" /><figcaption>Perfil (+X): Y / Z</figcaption></figure>
+            <figure><img id="imgGridBack" class="thumb zoomable" alt="Back Grid" /><figcaption>Atr&aacute;s (+Y): -X / Z</figcaption></figure>
+          </div>
+        </div>
+
+        <div class="gallery-section">
+          <h3>3. Resultado Final: 6 Vistas + Wireframe Low-Poly</h3>
+          <p class="section-desc">Despu&eacute;s de cortar partes y aplicar retopolog&iacute;a <code>planar</code> o <code>quad</code> preservando bordes de material, se verifica visualmente antes de exportar el FBX.</p>
+          <img id="imgFinalSheet" class="thumb thumb-wide zoomable" alt="Final Sheet" />
+        </div>
+      </div>
+
+      <!-- TAB 2: Parts JSON & Retopo Re-Runner -->
+      <div class="tab-content" id="tab-retopo">
+        <div class="control-group">
+          <h3>Re-procesar Retopolog&iacute;a y Partes (~7s, sin regenerar IA)</h3>
+          <div class="form-row">
+            <label>
+              Modo de Topolog&iacute;a
+              <select id="retopoMode" class="select-input">
+                <option value="planar">Planar (Props, Armas, UGC, Pets r&iacute;gidos)</option>
+                <option value="quad">Quad / QuadriFlow (Personajes/NPCs para riggear)</option>
+                <option value="hybrid">Hybrid (Decimate puro)</option>
+              </select>
+            </label>
+            <label>
+              Altura (Studs)
+              <input id="retopoHeight" type="number" step="0.5" min="0.5" max="40" value="4.5" class="text-input" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label style="flex:2">
+              Presupuesto objetivo: <strong id="targetTrisLabel">2200</strong> tris
+              <input id="retopoTris" type="range" min="1000" max="4000" step="100" value="2200" />
+            </label>
+            <label class="checkbox-label">
+              <input id="retopoUgc" type="checkbox" checked /> L&iacute;mite estricto UGC (&le;4,000)
+            </label>
+          </div>
+          <div class="btn-row">
+            <button id="btnSaveParts" class="btn btn-secondary">Guardar parts.json</button>
+            <button id="btnRerunBlender" class="btn btn-primary">Re-ejecutar Blender + Exportar</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3>Especificaci&oacute;n de Partes (<code>parts.json</code>)</h3>
+          <p class="section-desc">Define cajas (<code>box</code>), esferas (<code>sphere</code>) o elipsoides (<code>ellipsoid</code>) en studs con <code>mirror_x: true</code> para simetr&iacute;a autom&aacute;tica.</p>
+          <textarea id="partsEditor" class="code-editor" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <!-- TAB 3: Roblox Export & Luau Generator -->
+      <div class="tab-content" id="tab-roblox">
+        <div class="control-group">
+          <h3>1. Archivo FBX listo para Roblox Studio</h3>
+          <p class="section-desc">En Roblox Studio haz clic en <strong>Import</strong> (cubo con flecha) y selecciona este archivo dejando las partes separadas:</p>
+          <div class="path-box">
+            <code id="fbxPathText">—</code>
+            <button id="btnCopyFbxPath" class="btn btn-small btn-secondary">Copiar Ruta</button>
+            <a id="btnDownloadFbx" class="btn btn-small btn-primary" download>Descargar FBX</a>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3>2. Materiales y Colores por Parte</h3>
+          <div id="robloxPartsTable" class="parts-table"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="code-header">
+            <h3>3. Script Luau para Command Bar (1 clic)</h3>
+            <button id="btnCopyLuau" class="btn btn-small btn-primary">Copiar Luau</button>
+          </div>
+          <pre id="luauCode" class="code-block"></pre>
+        </div>
+      </div>
+
+      <!-- TAB 4: Live Console -->
+      <div class="tab-content" id="tab-console">
+        <div class="code-header">
+          <h3>Salida en Vivo del Pipeline</h3>
+          <span id="consoleStatus" class="muted">En espera</span>
+        </div>
+        <pre id="consoleOutput" class="console-block">Aquí aparecerán los comandos y logs en tiempo real cuando ejecutes o re-proceses un modelo.</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox Modal for Zooming Grids / Renders -->
+  <div id="lightbox" class="modal hidden">
+    <div class="lightbox-inner">
+      <button id="btnCloseLightbox" class="close-btn">&times;</button>
+      <img id="lightboxImg" alt="Zoom" />
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- New Model Modal -->
+  <div id="newModelModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Generar Nuevo Modelo 3D para Roblox</h2>
+        <button id="btnCloseNewModal" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*" hidden />
+          <img id="uploadPreview" class="upload-preview hidden" alt="Preview" />
+          <div id="dropzoneText">
+            <strong>Arrastra una imagen de referencia aqu&iacute;</strong><br />
+            <span class="muted">o haz clic para elegir PNG/JPG (una sola vista limpia, frente o 3/4)</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>
+            Nombre del Asset
+            <input id="newName" type="text" placeholder="Ej: DragonPet, CrystalAxe..." class="text-input" />
+          </label>
+          <label>
+            Preset de Roblox
+            <select id="newPreset" class="select-input">
+              <option value="prop">Prop / Arma (planar, 2,000 tris, 4.5 studs)</option>
+              <option value="pet">Pet / Criatura (planar, 2,400 tris, 3.5 studs)</option>
+              <option value="ugc">Accesorio UGC (planar, 3,200 tris, 2.5 studs, UGC)</option>
+              <option value="character">Personaje / NPC riggeable (quad, 3,400 tris, 6.0 studs)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>
+            Modelo Hunyuan3D
+            <select id="newHyModel" class="select-input">
+              <option value="mini">Hunyuan3D-2mini-turbo (R&aacute;pido ~5s, 6 GB VRAM)</option>
+              <option value="v2-turbo">Hunyuan3D-2.0-turbo (M&aacute;s detalle, 9 GB VRAM)</option>
+            </select>
+          </label>
+          <label>
+            Semilla (Seed)
+            <input id="newSeed" type="number" value="42" class="text-input" />
+          </label>
+          <label>
+            Altura (Studs)
+            <input id="newHeight" type="number" step="0.5" value="4.5" class="text-input" />
+          </label>
+          <label>
+            Tri&aacute;ngulos
+            <input id="newTris" type="number" step="100" min="1000" max="4000" value="2200" class="text-input" />
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelNew" class="btn btn-secondary">Cancelar</button>
+        <button id="btnStartNew" class="btn btn-primary">Generar Modelo 3D</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

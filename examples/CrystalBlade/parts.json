@@ -1,0 +1,60 @@
+{
+  "name": "CrystalBlade",
+  "base_part": "Blade",
+  "base_color": "#4DE0FF",
+  "base_roughness": 0.25,
+  "base_metallic": 0.0,
+  "parts": [
+    {
+      "name": "Crossguard",
+      "color": "#7A8699",
+      "roughness": 0.32,
+      "metallic": 0.8,
+      "mirror_x": true,
+      "regions": [
+        {
+          "type": "box",
+          "min": [-0.98, -0.40, 1.28],
+          "max": [0.98, 0.40, 1.78]
+        },
+        {
+          "type": "box",
+          "min": [-0.24, -0.40, 1.74],
+          "max": [0.24, 0.40, 1.94]
+        },
+        {
+          "type": "box",
+          "min": [0.42, -0.40, 1.74],
+          "max": [0.98, 0.40, 1.98]
+        },
+        {
+          "type": "box",
+          "min": [-0.40, -0.40, 0.26],
+          "max": [0.40, 0.40, 0.44]
+        }
+      ]
+    },
+    {
+      "name": "Grip",
+      "color": "#2B2E36",
+      "roughness": 0.78,
+      "metallic": 0.05,
+      "region": {
+        "type": "box",
+        "min": [-0.30, -0.35, 0.44],
+        "max": [0.30, 0.35, 1.28]
+      }
+    },
+    {
+      "name": "PommelGem",
+      "color": "#4DE0FF",
+      "roughness": 0.2,
+      "metallic": 0.0,
+      "region": {
+        "type": "box",
+        "min": [-0.40, -0.35, -0.02],
+        "max": [0.40, 0.35, 0.26]
+      }
+    }
+  ]
+}

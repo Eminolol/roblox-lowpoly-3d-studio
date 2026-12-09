@@ -1,0 +1,49 @@
+﻿{
+    "fbx":  "EmberFoxPet_Roblox.fbx",
+    "total_triangles":  2304,
+    "total_faces":  1790,
+    "ugc_compliant":  true,
+    "dimensions_studs":  {
+                             "width_x":  2.61,
+                             "depth_y":  3.48,
+                             "height_z":  3.51
+                         },
+    "parts":  [
+                  {
+                      "name":  "EmberFoxPet_Body",
+                      "triangles":  1291,
+                      "faces":  950,
+                      "color_hex":  "#F57C2B"
+                  },
+                  {
+                      "name":  "EmberFoxPet_CreamFur",
+                      "triangles":  412,
+                      "faces":  330,
+                      "color_hex":  "#FAF0DC"
+                  },
+                  {
+                      "name":  "EmberFoxPet_DarkAccents",
+                      "triangles":  387,
+                      "faces":  329,
+                      "color_hex":  "#4A2B1D"
+                  },
+                  {
+                      "name":  "EmberFoxPet_Eyes",
+                      "triangles":  51,
+                      "faces":  46,
+                      "color_hex":  "#161215"
+                  },
+                  {
+                      "name":  "EmberFoxPet_Nose",
+                      "triangles":  13,
+                      "faces":  11,
+                      "color_hex":  "#1A1518"
+                  },
+                  {
+                      "name":  "EmberFoxPet_TailFlame",
+                      "triangles":  150,
+                      "faces":  124,
+                      "color_hex":  "#FFC82E"
+                  }
+              ]
+}
